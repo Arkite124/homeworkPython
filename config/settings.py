@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/3.1.12/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.1.12/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 import pymongo
@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-(7h#bo+xq)045_kwk17o_)p9lqw(ins%q*y-l-q86yzs_$ft8l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["*"] if os.getenv("DJANGO_ALLOWED_HOSTS") == "*" else os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
 
 
 # Application definition
@@ -95,13 +95,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 #     }
 # }
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',   # PostgreSQL 엔진
-        'NAME': 'mydb',                     # DB 이름
-        'USER': 'arkite',                     # DB 사용자
-        'PASSWORD': '1234',             # DB 비밀번호
-        'HOST': '52.79.251.248',                        # DB 서버 주소 (로컬이면 localhost)
-        'PORT': '5432',                             # PostgreSQL 기본 포트
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRES_DB"),
+        "USER": os.getenv("POSTGRES_USER"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+        "HOST": os.getenv("DB_HOST", "my_postgres_db"),
+        "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
 
@@ -147,12 +147,15 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
+
 # CORS_ALLOWED_ORIGINS = [
 #     "http://localhost:3000",
 #     "http://localhost:5173",  # Vite
 #     "http://127.0.0.1:5173",
 # ]
+# ===== CORS =====
+raw_cors = os.getenv("CORS_ALLOWED_ORIGINS", "52.79.251.248")
+CORS_ALLOWED_ORIGINS = [c.strip() for c in raw_cors.split(",") if c.strip()]
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = ["*"]
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]

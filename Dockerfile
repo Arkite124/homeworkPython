@@ -1,15 +1,9 @@
 FROM python:3.11-slim
-
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONUNBUFFERED 1
 WORKDIR /app
-
-#psycopg2 빌드에 필요한 패키지
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential libpq-dev && \
-    rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
 COPY . .
-
-EXPOSE 8000
+# myproject.wsgi는 실제 프로젝트 이름에 맞게 수정
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "myproject.wsgi:application"]
