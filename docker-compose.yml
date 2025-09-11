@@ -51,3 +51,4 @@ volumes:
 # front nods.module, gitignore, 제외
 # backend .venv, db.sqlite3 제외
 # frontend 안에서 nginx.conf 넣기
+#dockercompose, .env 파일은 메인 파일에, Dockerfile,나머지 프로젝트 파일은 프로젝트 폴더 안에
